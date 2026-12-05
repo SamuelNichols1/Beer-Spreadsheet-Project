@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, Fragment } from "react";
 import { Link } from "react-router-dom";
 import BeerTypeIcon from "../components/BeerTypeIcon";
+import RatingWizard from "../components/RatingWizard";
 
 const USERS_LIST_KEY = "usersList";
 
@@ -23,6 +24,7 @@ const BEVERAGE_CONFIG = {
     rateEndpoint: "/rate_beer/",
     typeOptions: ["Draught", "Can", "Bottle"],
     extraMetricLabel: "Texture",
+    extraHint: "How does it feel in the mouth?",
     extraMetricKey: "avg_texture",
     extraDetailMetricKey: "texture",
     extraFormKey: "texture",
@@ -52,6 +54,7 @@ const BEVERAGE_CONFIG = {
     rateEndpoint: "/rate_cider/",
     typeOptions: ["Dry", "Medium", "Sweet"],
     extraMetricLabel: "Texture",
+    extraHint: "How does it feel in the mouth?",
     extraMetricKey: "avg_texture",
     extraDetailMetricKey: "texture",
     extraFormKey: "texture",
@@ -81,6 +84,7 @@ const BEVERAGE_CONFIG = {
     rateEndpoint: "/rate_wine/",
     typeOptions: ["Red", "White", "Rosé", "Sparkling"],
     extraMetricLabel: "Sessionability",
+    extraHint: "How easy is it to keep drinking?",
     extraMetricKey: "avg_sessionability",
     extraDetailMetricKey: "sessionability",
     extraFormKey: "sessionability",
@@ -375,199 +379,6 @@ function getScoreCellStyle(value, maxValue) {
   };
 }
 
-// One-time styles for the score picker. Embedded here (rather than in an
-// external stylesheet) so this component is self-contained — move these
-// rules into the real CSS file whenever convenient.
-function ScorePickerStyles() {
-  return (
-    <style>{`
-      .score-picker {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-        width: 100%;
-        min-width: 0;
-      }
-      .score-bucket-row, .score-pill-row {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-start;
-        width: 100%;
-        min-width: 0;
-        /* No 'gap' here on purpose — with items collapsing to zero width
-           a flex 'gap' still reserves space for every item pair, which is
-           what caused the big empty band between the selected chip and the
-           numbers. Spacing is handled per-item via margin instead, so
-           collapsed items can zero their own margin out too. */
-      }
-      .score-bucket-wrap, .score-pill-wrap {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        max-width: 100%;
-        margin: 0 6px 6px 0;
-        transition:
-          max-width 260ms ease,
-          opacity 220ms ease,
-          margin 260ms ease;
-      }
-      .score-bucket, .score-pill {
-        border: 1px solid var(--score-accent, #6f5ef5);
-        background: #ffffff;
-        color: #1f1b2d;
-        border-radius: 999px;
-        padding: 6px 12px;
-        font-size: 0.85rem;
-        line-height: 1;
-        cursor: pointer;
-        max-width: 100%;
-        white-space: nowrap;
-        transition: background-color 150ms ease, color 150ms ease, transform 100ms ease;
-      }
-      .score-bucket:hover, .score-pill:hover { transform: translateY(-1px); }
-      /* The selected bucket "pops" to the front of the row (flex order isn't
-         itself animatable, but combined with its neighbours shrinking away
-         at the same time it reads as the chip sliding left). Breadcrumbs
-         from earlier levels use their own (more negative) order so the
-         oldest picks stay leftmost and the newest sits just after them. */
-      .score-bucket-wrap.open { order: -1; }
-      .score-bucket-wrap.crumb-0 { order: -5; }
-      .score-bucket-wrap.crumb-1 { order: -4; }
-      .score-bucket-wrap.crumb-2 { order: -3; }
-      .score-bucket-wrap.crumb-3 { order: -2; }
-      .score-bucket.open {
-        background: var(--score-accent, #6f5ef5);
-        color: #ffffff;
-        font-weight: 600;
-      }
-      .score-bucket.has-value:not(.open) {
-        background: color-mix(in srgb, var(--score-accent, #6f5ef5) 18%, #ffffff);
-      }
-      .score-bucket-back {
-        padding: 6px 14px;
-        font-size: 1rem;
-        font-weight: 700;
-        line-height: 1;
-      }
-      /* Buckets other than the one selected shrink away to nothing instead
-         of being removed outright, so the collapse itself is animated —
-         and their margin collapses to zero too, so no leftover gap. These
-         stay mounted (same key) at every depth so the shrink plays even
-         several levels down, rather than the row just jump-cutting. */
-      .score-bucket-wrap.collapsed-away {
-        max-width: 0;
-        opacity: 0;
-        margin: 0;
-        overflow: hidden;
-        pointer-events: none;
-      }
-      .score-pill.selected {
-        background: var(--score-accent, #6f5ef5);
-        color: #ffffff;
-        font-weight: 600;
-      }
-      /* Individual numbers / next-level chunks "file in" one after another
-         into the space the collapsed buckets left behind. */
-      .score-pill-wrap.file-in, .score-bucket-wrap.file-in {
-        animation: score-pill-file-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
-      }
-      @keyframes score-pill-file-in {
-        from { opacity: 0; transform: translateX(-10px) scale(0.8); }
-        to { opacity: 1; transform: translateX(0) scale(1); }
-      }
-      .score-bucket-label, .score-pill-label {
-        font-size: 0.65rem;
-        color: #6b6580;
-        margin-top: 3px;
-        text-align: center;
-        max-width: 64px;
-        line-height: 1.1;
-      }
-      .score-picker-value {
-        font-size: 0.8rem;
-        color: #6b6580;
-      }
-      .score-picker-value strong {
-        color: #1f1b2d;
-      }
-      .score-slider-track {
-        position: relative;
-        width: calc(100% - 56px);
-        height: 26px;
-        margin: 0 28px;
-      }
-      .score-slider-input {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 26px;
-        margin: 0;
-        min-width: 0;
-        flex-shrink: 1;
-        padding: 0;
-        text-align: initial;
-        opacity: 0;
-        cursor: pointer;
-      }
-      .rating-score-row .score-slider-input {
-        width: 100%;
-      }
-      .score-slider-track::before {
-        content: "";
-        position: absolute;
-        top: 11px;
-        right: 0;
-        left: 0;
-        height: 8px;
-        border-radius: 999px;
-        background: linear-gradient(to right, var(--score-accent) var(--score-progress), #e5e1f5 var(--score-progress));
-      }
-      .score-slider-value {
-        position: absolute;
-        bottom: calc(100% + 8px);
-        left: var(--score-progress);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 3px;
-        min-width: 38px;
-        padding: 4px 7px;
-        border-radius: 7px;
-        background: var(--score-accent);
-        color: #ffffff;
-        font-size: 0.8rem;
-        font-weight: 700;
-        line-height: 1;
-        text-align: center;
-        transform: translateX(-50%);
-        white-space: nowrap;
-      }
-      .score-slider-value-label {
-        font-size: 0.68rem;
-        font-weight: 600;
-      }
-      .score-slider-scale {
-        position: relative;
-        width: calc(100% - 56px);
-        height: 30px;
-        margin: 0 28px;
-      }
-      .score-slider-scale-point {
-        position: absolute;
-        top: 0;
-        left: var(--scale-position);
-        width: max-content;
-        max-width: 76px;
-        color: #6b6580;
-        font-size: 0.65rem;
-        line-height: 1.1;
-        text-align: center;
-        transform: translateX(-50%);
-      }
-    `}</style>
-  );
-}
-
 // "Nice" round bucket sizes, tried smallest-first, so grouping reads
 // naturally (0-19, 20-39, ...) instead of odd machine-even splits.
 const NICE_BUCKET_SIZES = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
@@ -797,78 +608,6 @@ function ScoreBucketPicker({ value, min, max, accent, points, onSelect }) {
   );
 }
 
-function ScoreSlider({
-  value,
-  min,
-  max,
-  accent,
-  points,
-  visiblePointCount = 5,
-  onSelect,
-}) {
-  const numericValue = value === "" ? null : Number(value);
-  const sliderValue = Math.max(min, Math.min(max, numericValue ?? min));
-  const progress = ((sliderValue - min) / (max - min)) * 100;
-  const nearestPoint = [...(points || [])]
-    .filter((point) => point.value <= sliderValue)
-    .sort((a, b) => b.value - a.value)[0] ||
-    points?.[0] || { value: min, label: "" };
-  const visibleScalePoints = (points || []).filter((point, index, allPoints) => {
-    if (allPoints.length <= visiblePointCount) return true;
-    const visibleIndexes = new Set(
-      Array.from({ length: visiblePointCount }, (_, slot) =>
-        Math.round(
-          (slot * (allPoints.length - 1)) / (visiblePointCount - 1),
-        ),
-      ),
-    );
-    return visibleIndexes.has(index);
-  });
-  const pickerStyle = {
-    "--score-accent": accent,
-    "--score-progress": `${progress}%`,
-  };
-
-  return (
-    <div className="score-picker" style={pickerStyle}>
-      <div className="score-slider-track">
-        <span className="score-slider-value">
-          {numericValue ?? "-"}
-          {nearestPoint.label && (
-            <span className="score-slider-value-label">
-              {nearestPoint.label}
-            </span>
-          )}
-        </span>
-        <input
-          className="score-slider-input"
-          type="range"
-          min={String(min)}
-          max={String(max)}
-          step="1"
-          value={sliderValue}
-          aria-label={`${min} to ${max} score`}
-          onChange={(event) => onSelect(Number(event.target.value))}
-        />
-      </div>
-      <div className="score-slider-scale" aria-hidden="true">
-        {visibleScalePoints.map((point) => {
-          const position = ((point.value - min) / (max - min)) * 100;
-          return (
-            <span
-              key={`${point.value}-${point.label}`}
-              className="score-slider-scale-point"
-              style={{ "--scale-position": `${position}%` }}
-            >
-              {point.label}
-            </span>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 function getRatedByDisplay(beer) {
   if (!Array.isArray(beer?.rated_by) || beer.rated_by.length === 0) {
     return "-";
@@ -964,6 +703,8 @@ function TablePage({ onSignOut, beverage = "beer" }) {
     sessionability: 0,
     packaging: 0,
   });
+  const [activeSheetTab, setActiveSheetTab] = useState(0);
+  const sheetPanesRef = useRef(null);
   const nameInputRef = useRef(null);
   const producerInputRef = useRef(null);
   const countryInputRef = useRef(null);
@@ -1569,6 +1310,19 @@ function TablePage({ onSignOut, beverage = "beer" }) {
     }));
   }
 
+  function goToSheetTab(index, behavior = "smooth") {
+    const panes = sheetPanesRef.current;
+    setActiveSheetTab(index);
+    panes?.scrollTo({ left: index * panes.clientWidth, behavior });
+  }
+
+  function onSheetPanesScroll(event) {
+    const panes = event.currentTarget;
+    if (!panes.clientWidth) return;
+    const index = Math.round(panes.scrollLeft / panes.clientWidth);
+    setActiveSheetTab((current) => (current === index ? current : index));
+  }
+
   function dismissRateKeyboard() {
     document.activeElement?.blur();
     setActiveSearchInput(null);
@@ -1731,6 +1485,7 @@ function TablePage({ onSignOut, beverage = "beer" }) {
 
       setRatingsVersion((current) => current + 1);
       setSheetHeight(COLLAPSED_SHEET_HEIGHT);
+      goToSheetTab(0, "auto");
       setToastType("success");
       setToastMessage(apiMessage || "Rating saved");
 
@@ -1811,6 +1566,44 @@ function TablePage({ onSignOut, beverage = "beer" }) {
       setExpandedProductId(productId);
     }
   }
+
+  const ratingScales = [
+    { key: "taste", label: "Taste", emoji: "👅", min: 0, max: 100, points: TASTE_SCALE_WORDS, hint: "How good does it taste?" },
+    { key: "value", label: "Value", emoji: "💷", min: 0, max: 20, points: VALUE_SCALE_WORDS, hint: "How good is it for the price? Cheaper scores higher." },
+    {
+      key: config.extraFormKey,
+      label: config.extraMetricLabel,
+      emoji: config.key === "wine" ? "🍷" : "🫧",
+      min: 0,
+      max: 10,
+      points: config.extraScaleWords,
+      hint: config.extraHint,
+    },
+    { key: "packaging", label: "Packaging", emoji: "📦", min: 0, max: 5, points: PACKAGING_SCALE_WORDS, hint: "How much do you like the look of the packaging?" },
+  ];
+
+  const resolvedDetails = {
+    name: String(selectedProductForRating?.name || ratingForm.nameQuery || "").trim(),
+    producer: String(selectedProductForRating?.producer || ratingForm.producerQuery || "").trim(),
+    type: String(selectedProductForRating?.type || ratingForm.typeQuery || "").trim(),
+    style: String(selectedProductForRating?.style || ratingForm.styleQuery || "").trim(),
+    country: String(ratingForm.countryQuery || selectedProductForRating?.country || "").trim(),
+  };
+  const detailsComplete = Boolean(
+    resolvedDetails.name &&
+      resolvedDetails.producer &&
+      resolvedDetails.type &&
+      resolvedDetails.style,
+  );
+  const reviewDetails = [
+    { label: config.label, value: resolvedDetails.name },
+    { label: config.bucketLabel, value: resolvedDetails.producer },
+    ...(config.key === "wine"
+      ? [{ label: "Country", value: resolvedDetails.country }]
+      : []),
+    { label: "Style", value: resolvedDetails.style },
+    { label: "Type", value: resolvedDetails.type },
+  ];
 
   const extraMetricValue = (product) => product?.[config.extraMetricKey];
   const extraDetailValue = (rating) => rating?.[config.extraDetailMetricKey];
@@ -2215,6 +2008,36 @@ function TablePage({ onSignOut, beverage = "beer" }) {
             <span>{`Rate a ${config.label}`}</span>
           </button>
 
+          <div className="sheet-tabs" role="tablist" aria-label="Rating steps">
+            {["Details", "Rate"].map((tabLabel, index) => (
+              <button
+                key={tabLabel}
+                type="button"
+                role="tab"
+                id={`sheet-tab-${index}`}
+                aria-selected={activeSheetTab === index}
+                aria-controls={`sheet-pane-${index}`}
+                className={`sheet-tab ${activeSheetTab === index ? "active" : ""}`}
+                style={activeSheetTab === index ? { borderColor: config.accent, color: config.accent } : undefined}
+                onClick={() => goToSheetTab(index)}
+              >
+                {tabLabel}
+              </button>
+            ))}
+          </div>
+
+          <div
+            className="sheet-panes"
+            ref={sheetPanesRef}
+            onScroll={onSheetPanesScroll}
+          >
+            <div
+              className="sheet-pane"
+              role="tabpanel"
+              id="sheet-pane-0"
+              aria-labelledby="sheet-tab-0"
+              inert={activeSheetTab !== 0}
+            >
           <label htmlFor="sheet-product-search">{config.label}</label>
           <div className="search-field">
             <input
@@ -2261,6 +2084,14 @@ function TablePage({ onSignOut, beverage = "beer" }) {
 
                           if (selected) {
                             applySelectedProduct(selected);
+                            if (
+                              selected.producer &&
+                              selected.style &&
+                              selected.type
+                            ) {
+                              dismissRateKeyboard();
+                              goToSheetTab(1);
+                            }
                           } else {
                             updateRatingField("nameQuery", productName);
                           }
@@ -2452,9 +2283,20 @@ function TablePage({ onSignOut, beverage = "beer" }) {
                   key={typeOption}
                   type="button"
                   className={`type-select-box ${selected ? "selected" : ""}`}
-                  onClick={() =>
-                    updateRatingField("typeQuery", selected ? "" : typeOption)
-                  }
+                  onClick={() => {
+                    updateRatingField("typeQuery", selected ? "" : typeOption);
+                    // Type is the last details field: once name, producer and
+                    // style are in, picking a type moves straight on to rating.
+                    if (
+                      !selected &&
+                      resolvedDetails.name &&
+                      resolvedDetails.producer &&
+                      resolvedDetails.style
+                    ) {
+                      dismissRateKeyboard();
+                      goToSheetTab(1);
+                    }
+                  }}
                 >
                   {typeOption}
                 </button>
@@ -2468,72 +2310,45 @@ function TablePage({ onSignOut, beverage = "beer" }) {
               : `${matchedProducts.length} matching ${config.plural}`}
           </p>
 
-          <ScorePickerStyles />
-          <div className="rating-sheet-grid">
-            <label>
-              Taste (0-100)
-              <div className="rating-score-row">
-                <ScoreSlider
-                  value={ratingForm.taste}
-                  min={0}
-                  max={100}
-                  accent={config.accent}
-                  points={TASTE_SCALE_WORDS}
-                  visiblePointCount={6}
-                  onSelect={(v) => updateRatingField("taste", v)}
-                />
-              </div>
-            </label>
+          <button
+            type="button"
+            className="sheet-next"
+            onClick={() => {
+              dismissRateKeyboard();
+              goToSheetTab(1);
+            }}
+          >
+            Rate this {config.label.toLowerCase()} →
+          </button>
+            </div>
 
-            <label>
-              Value (0-20)
-              <div className="rating-score-row">
-                <ScoreSlider
-                  value={ratingForm.value}
-                  min={0}
-                  max={20}
-                  accent={config.accent}
-                  points={VALUE_SCALE_WORDS}
-                  onSelect={(v) => updateRatingField("value", v)}
-                />
-              </div>
-            </label>
-
-            <label>
-              {config.extraMetricLabel} (0-10)
-              <div className="rating-score-row">
-                <ScoreSlider
-                  value={ratingForm[config.extraFormKey]}
-                  min={0}
-                  max={10}
-                  accent={config.accent}
-                  points={config.extraScaleWords}
-                  onSelect={(v) => updateRatingField(config.extraFormKey, v)}
-                />
-              </div>
-            </label>
-
-            <label>
-              Packaging (0-5)
-              <div className="rating-score-row">
-                <ScoreSlider
-                  value={ratingForm.packaging}
-                  min={0}
-                  max={5}
-                  accent={config.accent}
-                  points={PACKAGING_SCALE_WORDS}
-                  visiblePointCount={6}
-                  onSelect={(v) => updateRatingField("packaging", v)}
-                />
-              </div>
-            </label>
-          </div>
-
-          <div className="rating-sheet-actions">
-            <button type="submit" disabled={savingRating}>
-              {savingRating ? "Saving..." : "Save Rating"}
-            </button>
-            {ratingError && <p className="error">{ratingError}</p>}
+            <div
+              className="sheet-pane"
+              role="tabpanel"
+              id="sheet-pane-1"
+              aria-labelledby="sheet-tab-1"
+              inert={activeSheetTab !== 1}
+            >
+              <RatingWizard
+                scales={ratingScales}
+                values={ratingForm}
+                accent={config.accent}
+                resetKey={`${config.key}-${selectedProductForRating?.id ?? "new"}-${ratingsVersion}`}
+                productSummary={
+                  resolvedDetails.name
+                    ? [resolvedDetails.name, resolvedDetails.producer]
+                        .filter(Boolean)
+                        .join(" · ")
+                    : ""
+                }
+                details={reviewDetails}
+                detailsComplete={detailsComplete}
+                saving={savingRating}
+                error={ratingError}
+                onChange={updateRatingField}
+                onEditDetails={() => goToSheetTab(0)}
+              />
+            </div>
           </div>
         </form>
       </section>

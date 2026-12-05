@@ -1,3 +1,12 @@
+:root {
+  --accent: #6f5ef5;
+  --accent-strong: #3f2cb3;
+  --border: #d8d3ff;
+  --surface-soft: #f7f5ff;
+  --surface-hover: #efeaff;
+  --row-border: #ece8ff;
+}
+
 .page {
   display: flex;
   flex-direction: column;
@@ -18,7 +27,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  border: 1px solid #d8d3ff;
+  border: 1px solid var(--border);
   border-radius: 14px;
   padding: 18px;
   box-sizing: border-box;
@@ -48,8 +57,8 @@ button {
 
 button {
   cursor: pointer;
-  background: #6f5ef5;
-  border-color: #6f5ef5;
+  background: var(--accent);
+  border-color: var(--accent);
   color: #ffffff;
   font-weight: 600;
 }
@@ -73,9 +82,9 @@ button:disabled {
   font-size: 14px;
   padding: 10px 12px;
   border-radius: 8px;
-  border: 1px solid #6f5ef5;
+  border: 1px solid var(--accent);
   background: #f3f0ff;
-  color: #3f2cb3;
+  color: var(--accent-strong);
   font-weight: 600;
 }
 
@@ -110,9 +119,9 @@ button:disabled {
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  border: 1px solid #d8d3ff;
-  background: #f7f5ff;
-  color: #3f2cb3;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--accent-strong);
   font-size: 18px;
   padding: 0;
   text-decoration: none;
@@ -120,7 +129,7 @@ button:disabled {
 
 .icon-link-button:hover,
 .icon-button:hover {
-  background: #efeaff;
+  background: var(--surface-hover);
   border-color: #cfc8ff;
 }
 
@@ -128,7 +137,7 @@ button:disabled {
   width: 100%;
   max-width: 1100px;
   min-width: 0;
-  border: 1px solid #d8d3ff;
+  border: 1px solid var(--border);
   border-radius: 14px;
   padding: 18px;
 }
@@ -198,7 +207,7 @@ button:disabled {
 .my-color-row input[type="color"] {
   width: 34px;
   height: 28px;
-  border: 1px solid #d8d3ff;
+  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 0;
   background: transparent;
@@ -213,7 +222,7 @@ button:disabled {
 
 .ratings-table th,
 .ratings-table td {
-  border-bottom: 1px solid #ece8ff;
+  border-bottom: 1px solid var(--row-border);
   padding: 10px;
   text-align: left;
   min-width: 0;
@@ -223,7 +232,7 @@ button:disabled {
 }
 
 .ratings-table thead th {
-  background: #f7f5ff;
+  background: var(--surface-soft);
   position: sticky;
   top: 0;
 }
@@ -237,7 +246,7 @@ button:disabled {
 }
 
 .ratings-table thead th.sortable-header:hover {
-  background: #efeaff;
+  background: var(--surface-hover);
 }
 
 .ratings-table thead th.sortable-header.active {
@@ -315,10 +324,6 @@ button:disabled {
   transition: background-color 0.2s ease;
 }
 
-.ratings-table tbody tr:hover {
-  background-color: #fdfcff;
-}
-
 .ratings-table tr.detail-row {
   background-color: #f3f0ff;
   font-size: 0.9em;
@@ -333,7 +338,7 @@ button:disabled {
 }
 
 .ratings-table tr.detail-row:hover {
-  background-color: #efeaff;
+  background-color: var(--surface-hover);
 }
 
 .ratings-table tr.detail-row td {
@@ -411,7 +416,7 @@ button:disabled {
   left: 0;
   right: 0;
   bottom: 0;
-  border: 1px solid #d8d3ff;
+  border: 1px solid var(--border);
   border-bottom: none;
   border-left: none;
   border-right: none;
@@ -439,8 +444,8 @@ button:disabled {
   gap: 10px;
   padding: 4px 8px;
   margin-bottom: 8px;
-  background: #f7f5ff;
-  color: #3f2cb3;
+  background: var(--surface-soft);
+  color: var(--accent-strong);
   border: 1px solid #e2dcff;
   touch-action: none;
 }
@@ -453,6 +458,7 @@ button:disabled {
 }
 
 .rating-sheet-form {
+  height: 100%;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -492,7 +498,7 @@ button:disabled {
 }
 
 .type-select-box {
-  border: 1px solid #d8d3ff;
+  border: 1px solid var(--border);
   background: #ffffff;
   color: #3c3657;
   font-weight: 600;
@@ -500,7 +506,7 @@ button:disabled {
 }
 
 .type-select-box.selected {
-  border-color: #6f5ef5;
+  border-color: var(--accent);
   background: #ece7ff;
   color: #2f207e;
 }
@@ -547,71 +553,6 @@ button:disabled {
   background: #f4f1ff;
 }
 
-.rating-sheet-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.rating-sheet-grid label {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.rating-score-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-width: 0;
-}
-
-.rating-score-row input {
-  width: calc(3ch + 20px);
-  min-width: 0;
-  flex-shrink: 0;
-  text-align: center;
-  padding: 6px 8px;
-}
-
-.rating-word-scale {
-  position: relative;
-  display: block;
-  flex: 1;
-  min-width: 0;
-  height: 36px;
-  overflow: hidden;
-}
-
-.rating-word-scale-arrow {
-  position: absolute;
-  top: 0;
-  font-size: 13px;
-  color: #2f207e;
-  transform: translateX(-50%);
-  line-height: 1;
-}
-
-.rating-word-scale-pill {
-  position: absolute;
-  bottom: 0;
-  font-size: 10px;
-  white-space: nowrap;
-  color: #333;
-  padding: 2px 6px;
-  border-radius: 999px;
-  line-height: 1.4;
-}
-
-.rating-sheet-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
 .toast-stack {
   position: fixed;
   left: 50%;
@@ -646,6 +587,597 @@ button:disabled {
   background: #fde8ea;
   border: 1px solid #f6c7cc;
   color: #8a1e2c;
+}
+
+/* ---- Accessibility ---- */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---- Rating sheet: swipeable tabs ---- */
+.sheet-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.sheet-tab {
+  flex: 1;
+  background: transparent;
+  color: #6b6580;
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: 8px 4px;
+  font-size: 15px;
+}
+
+.sheet-tab.active {
+  color: var(--accent);
+}
+
+.sheet-panes {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.sheet-panes::-webkit-scrollbar {
+  display: none;
+}
+
+.sheet-pane {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  padding: 2px 2px 12px;
+}
+
+.sheet-next {
+  margin-top: 4px;
+}
+
+/* ---- Dial gauge ---- */
+.dial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.dial-svg {
+  width: min(100%, 340px);
+  height: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.dial-svg.dragging {
+  cursor: grabbing;
+}
+
+.dial-track,
+.dial-fill {
+  fill: none;
+  stroke-width: 16;
+  stroke-linecap: round;
+}
+
+.dial-track {
+  stroke: #e5e1f5;
+}
+
+.dial-fill {
+  stroke: var(--dial-accent, var(--accent));
+  transition: stroke-dasharray 180ms ease-out;
+}
+
+.dial-tick {
+  stroke: #b9b2dc;
+  stroke-width: 1;
+}
+
+.dial-tick.major {
+  stroke: #6b6580;
+  stroke-width: 2;
+}
+
+.dial-needle {
+  transition: transform 180ms ease-out;
+}
+
+.dial-needle line {
+  stroke: #1f1b2d;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.dial-knob {
+  fill: #ffffff;
+  stroke: var(--dial-accent, var(--accent));
+  stroke-width: 4;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.25));
+}
+
+.dial-hub {
+  fill: #1f1b2d;
+}
+
+.dial-svg.dragging .dial-fill,
+.dial-svg.dragging .dial-needle {
+  transition: none;
+}
+
+.dial-end {
+  font-size: 11px;
+  fill: #6b6580;
+}
+
+.dial-value {
+  font-size: 38px;
+  font-weight: 800;
+  fill: #1f1b2d;
+}
+
+.dial-word {
+  margin: 2px 0 0;
+  min-height: 1.4em;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--dial-accent, var(--accent));
+  text-align: center;
+}
+
+.dial-nudge {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.dial-nudge-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 26px;
+  line-height: 1;
+  background: #ffffff;
+  color: var(--dial-accent, var(--accent));
+  border: 2px solid var(--dial-accent, var(--accent));
+}
+
+/* ---- Rating wizard ---- */
+.wizard {
+  touch-action: pan-y;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 100%;
+}
+
+.wizard-steps {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wizard-chip {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 2px;
+  background: #ffffff;
+  color: #6b6580;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.wizard-chip-emoji {
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.wizard-chip-label {
+  font-size: 11px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wizard-chip-score {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--dial-accent, var(--accent));
+}
+
+.wizard-chip.done {
+  background: color-mix(in srgb, var(--dial-accent, var(--accent)) 10%, #ffffff);
+  color: #1f1b2d;
+}
+
+.wizard-chip.current {
+  border-color: var(--dial-accent, var(--accent));
+  background: var(--dial-accent, var(--accent));
+  color: #ffffff;
+}
+
+.wizard-chip.current .wizard-chip-score {
+  color: #ffffff;
+}
+
+.wizard-chip:disabled {
+  opacity: 0.45;
+}
+
+.wizard-product {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: #4f4a66;
+  overflow-wrap: anywhere;
+}
+
+.wizard-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: wizard-in-right 220ms ease-out both;
+}
+
+.wizard-step.back {
+  animation-name: wizard-in-left;
+}
+
+@keyframes wizard-in-right {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes wizard-in-left {
+  from { opacity: 0; transform: translateX(-24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.wizard-advance {
+  width: min(60%, 200px);
+  height: 4px;
+  border-radius: 999px;
+  background: #e5e1f5;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.wizard-advance::after {
+  content: "";
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--dial-accent, var(--accent));
+}
+
+.wizard-advance.running {
+  opacity: 1;
+}
+
+.wizard-advance.running::after {
+  animation: wizard-advance var(--advance-ms, 600ms) linear forwards;
+}
+
+@keyframes wizard-advance {
+  to { width: 100%; }
+}
+
+.wizard-title {
+  margin: 0;
+  width: 100%;
+  font-size: 1.25rem;
+}
+
+.wizard-heading {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.wizard-count {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6b6580;
+}
+
+.wizard-scale-name {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.15;
+  color: var(--dial-accent, var(--accent));
+}
+
+.wizard-scale-range {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #4f4a66;
+}
+
+.wizard-scale-hint {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: #6b6580;
+  max-width: 28ch;
+}
+
+.wizard-nav {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 10px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.wizard-nav button {
+  padding: 14px 10px;
+  font-size: 16px;
+}
+
+.wizard-nav button:not(.wizard-secondary) {
+  background: var(--dial-accent, var(--accent));
+  border-color: var(--dial-accent, var(--accent));
+}
+
+.wizard-secondary {
+  background: #ffffff;
+  color: var(--accent-strong);
+  border-color: var(--border);
+}
+
+.wizard-details {
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.wizard-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wizard-details dt {
+  color: #6b6580;
+}
+
+.wizard-details dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.wizard-warning {
+  width: 100%;
+  font-size: 14px;
+}
+
+.wizard-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent-strong);
+  text-decoration: underline;
+  font-size: inherit;
+}
+
+.wizard-review {
+  width: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.wizard-review-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  align-items: baseline;
+  text-align: left;
+  background: #ffffff;
+  color: #1f1b2d;
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+}
+
+.wizard-review-score strong {
+  font-size: 1.2rem;
+}
+
+.wizard-review-score small,
+.wizard-overall small {
+  color: #6b6580;
+  font-weight: 500;
+}
+
+.wizard-review-word {
+  grid-column: 1;
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b6580;
+}
+
+.wizard-review-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--dial-accent, var(--accent)) var(--fill),
+    #e5e1f5 var(--fill)
+  );
+}
+
+.wizard-overall {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.wizard-overall strong {
+  font-size: 1.6rem;
+}
+
+/* ---- Score picker (moved from TablePage.jsx) ---- */
+.score-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+}
+.score-bucket-row, .score-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+  /* No 'gap' here on purpose — with items collapsing to zero width
+     a flex 'gap' still reserves space for every item pair, which is
+     what caused the big empty band between the selected chip and the
+     numbers. Spacing is handled per-item via margin instead, so
+     collapsed items can zero their own margin out too. */
+}
+.score-bucket-wrap, .score-pill-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  margin: 0 6px 6px 0;
+  transition:
+    max-width 260ms ease,
+    opacity 220ms ease,
+    margin 260ms ease;
+}
+.score-bucket, .score-pill {
+  border: 1px solid var(--score-accent, var(--accent));
+  background: #ffffff;
+  color: #1f1b2d;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+  max-width: 100%;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease, transform 100ms ease;
+}
+.score-bucket:hover, .score-pill:hover { transform: translateY(-1px); }
+/* The selected bucket "pops" to the front of the row (flex order isn't
+   itself animatable, but combined with its neighbours shrinking away
+   at the same time it reads as the chip sliding left). Breadcrumbs
+   from earlier levels use their own (more negative) order so the
+   oldest picks stay leftmost and the newest sits just after them. */
+.score-bucket-wrap.open { order: -1; }
+.score-bucket-wrap.crumb-0 { order: -5; }
+.score-bucket-wrap.crumb-1 { order: -4; }
+.score-bucket-wrap.crumb-2 { order: -3; }
+.score-bucket-wrap.crumb-3 { order: -2; }
+.score-bucket.open {
+  background: var(--score-accent, var(--accent));
+  color: #ffffff;
+  font-weight: 600;
+}
+.score-bucket.has-value:not(.open) {
+  background: color-mix(in srgb, var(--score-accent, var(--accent)) 18%, #ffffff);
+}
+.score-bucket-back {
+  padding: 6px 14px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+/* Buckets other than the one selected shrink away to nothing instead
+   of being removed outright, so the collapse itself is animated —
+   and their margin collapses to zero too, so no leftover gap. These
+   stay mounted (same key) at every depth so the shrink plays even
+   several levels down, rather than the row just jump-cutting. */
+.score-bucket-wrap.collapsed-away {
+  max-width: 0;
+  opacity: 0;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.score-pill.selected {
+  background: var(--score-accent, var(--accent));
+  color: #ffffff;
+  font-weight: 600;
+}
+/* Individual numbers / next-level chunks "file in" one after another
+   into the space the collapsed buckets left behind. */
+.score-pill-wrap.file-in, .score-bucket-wrap.file-in {
+  animation: score-pill-file-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes score-pill-file-in {
+  from { opacity: 0; transform: translateX(-10px) scale(0.8); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+.score-bucket-label, .score-pill-label {
+  font-size: 0.65rem;
+  color: #6b6580;
+  margin-top: 3px;
+  text-align: center;
+  max-width: 64px;
+  line-height: 1.1;
+}
+.score-picker-value {
+  font-size: 0.8rem;
+  color: #6b6580;
+}
+.score-picker-value strong {
+  color: #1f1b2d;
 }
 
 @media (max-width: 768px) {
@@ -725,7 +1257,4 @@ button:disabled {
     font-size: 16px;
   }
 
-  .rating-sheet-grid {
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-  }
 }
