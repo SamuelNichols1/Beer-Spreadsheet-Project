@@ -2,9 +2,12 @@ import { useEffect, useMemo, useRef, useState, Fragment } from "react";
 import { Link } from "react-router-dom";
 import BeerTypeIcon from "../components/BeerTypeIcon";
 import RatingWizard from "../components/RatingWizard";
-import { getBottomInset, getVisibleHeight } from "../utils/viewport";
 
 const USERS_LIST_KEY = "usersList";
+
+// Must match .user-filter-badge width / .user-filter-badges gap in App.css.
+const FILTER_BADGE_WIDTH = 30;
+const FILTER_BADGE_GAP = 4;
 
 const BEVERAGE_CONFIG = {
   beer: {
@@ -250,7 +253,7 @@ function getExpandedSheetHeight() {
   if (typeof window === "undefined") {
     return 520;
   }
-  return Math.max(220, Math.floor(getVisibleHeight() - 24));
+  return Math.max(220, Math.floor(window.innerHeight - 24));
 }
 
 function normalizeHexColor(value) {
@@ -676,9 +679,6 @@ function TablePage({ onSignOut, beverage = "beer" }) {
   const [sortDirection, setSortDirection] = useState("none");
   const [ratingsVersion, setRatingsVersion] = useState(0);
   const [sheetHeight, setSheetHeight] = useState(COLLAPSED_SHEET_HEIGHT);
-  const [bottomInset, setBottomInset] = useState(() =>
-    typeof window === "undefined" ? 0 : getBottomInset(),
-  );
   const [expandedSheetHeight, setExpandedSheetHeight] = useState(() =>
     getExpandedSheetHeight(),
   );
@@ -708,6 +708,9 @@ function TablePage({ onSignOut, beverage = "beer" }) {
     packaging: 0,
   });
   const [activeSheetTab, setActiveSheetTab] = useState(0);
+  const [filterModalOpen, setFilterModalOpen] = useState(false);
+  const filterBadgesRef = useRef(null);
+  const [filterBadgeSlots, setFilterBadgeSlots] = useState(99);
   const sheetPanesRef = useRef(null);
   const nameInputRef = useRef(null);
   const producerInputRef = useRef(null);
@@ -1245,7 +1248,6 @@ function TablePage({ onSignOut, beverage = "beer" }) {
     const onResize = () => {
       const nextExpandedHeight = getExpandedSheetHeight();
       setExpandedSheetHeight(nextExpandedHeight);
-      setBottomInset(getBottomInset());
       setSheetHeight((current) =>
         current <= COLLAPSED_SHEET_HEIGHT
           ? COLLAPSED_SHEET_HEIGHT
@@ -1254,14 +1256,7 @@ function TablePage({ onSignOut, beverage = "beer" }) {
     };
 
     window.addEventListener("resize", onResize);
-    // Fires as the iOS toolbar collapses/expands and when the keyboard opens.
-    window.visualViewport?.addEventListener("resize", onResize);
-    window.visualViewport?.addEventListener("scroll", onResize);
-    return () => {
-      window.removeEventListener("resize", onResize);
-      window.visualViewport?.removeEventListener("resize", onResize);
-      window.visualViewport?.removeEventListener("scroll", onResize);
-    };
+    return () => window.removeEventListener("resize", onResize);
   }, []);
 
   useEffect(() => {
@@ -1280,6 +1275,36 @@ function TablePage({ onSignOut, beverage = "beer" }) {
       window.removeEventListener("pointercancel", handleUp);
     };
   }, [dragStartY, dragStartHeight, expandedSheetHeight]);
+
+  // Keep the "Showing" row on one line: work out how many badges fit.
+  useEffect(() => {
+    const el = filterBadgesRef.current;
+    if (!el) return undefined;
+
+    const observer = new ResizeObserver(() => {
+      setFilterBadgeSlots(
+        Math.max(
+          1,
+          Math.floor(
+            (el.clientWidth + FILTER_BADGE_GAP) /
+              (FILTER_BADGE_WIDTH + FILTER_BADGE_GAP),
+          ),
+        ),
+      );
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [users.length]);
+
+  useEffect(() => {
+    if (!filterModalOpen) return undefined;
+
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setFilterModalOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [filterModalOpen]);
 
   useEffect(() => {
     if (!toastMessage) return undefined;
@@ -1623,7 +1648,7 @@ function TablePage({ onSignOut, beverage = "beer" }) {
   return (
     <main
       className="page table-page"
-      style={{ paddingBottom: `${sheetHeight + bottomInset + 18}px` }}
+      style={{ paddingBottom: `${sheetHeight + 18}px` }}
     >
       <div className="table-top-actions" aria-label="Page actions">
         <Link
@@ -1634,6 +1659,9 @@ function TablePage({ onSignOut, beverage = "beer" }) {
         >
           <span aria-hidden="true">🏠</span>
         </Link>
+        <h1 className="top-title">
+          {config.label} Ratings {config.emoji}
+        </h1>
         <button
           type="button"
           className="icon-button"
@@ -1646,52 +1674,116 @@ function TablePage({ onSignOut, beverage = "beer" }) {
       </div>
 
       <section className="table-shell playful-card">
-        <div className="table-header">
-          <h1>
-            {config.label} Ratings {config.emoji}
-          </h1>
-        </div>
-
         {users.length > 0 && (
-          <div
-            className="user-filters"
-            role="group"
-            aria-label="Filter by users"
-          >
-            <button
-              type="button"
-              className={`user-chip ${allUsersSelected ? "selected" : ""}`}
-              onClick={() => setSelectedUserIds(users.map((user) => user.id))}
-              style={{
-                borderColor: "#6f5ef5",
-                backgroundColor: allUsersSelected ? "#6f5ef522" : "#ffffff",
-                color: "#1f1b2d",
-              }}
-            >
-              Select All
-            </button>
+          <>
+            <div className="user-filter-summary">
+              <span className="user-filter-label">Showing</span>
+              <div className="user-filter-badges" ref={filterBadgesRef}>
+                {selectedUsers.length === 0 ? (
+                  <span className="user-filter-none">No one</span>
+                ) : (
+                  <>
+                    {(selectedUsers.length <= filterBadgeSlots
+                      ? selectedUsers
+                      : selectedUsers.slice(0, filterBadgeSlots - 1)
+                    ).map((user) => (
+                      <span
+                        key={user.id}
+                        className="user-filter-badge"
+                        title={user.username}
+                        style={{ backgroundColor: getUserColor(user) }}
+                      >
+                        {getUserShortLabel(user.username)}
+                      </span>
+                    ))}
+                    {selectedUsers.length > filterBadgeSlots && (
+                      <span
+                        className="user-filter-badge more"
+                        title={selectedUsers
+                          .slice(filterBadgeSlots - 1)
+                          .map((user) => user.username)
+                          .join(", ")}
+                      >
+                        +{selectedUsers.length - (filterBadgeSlots - 1)}
+                      </span>
+                    )}
+                  </>
+                )}
+              </div>
+              <button
+                type="button"
+                className="user-filter-edit"
+                aria-haspopup="dialog"
+                onClick={() => setFilterModalOpen(true)}
+              >
+                Edit
+              </button>
+            </div>
 
-            {users.map((user) => {
-              const selected = selectedUserIds.includes(user.id);
-              const color = getUserColor(user);
-
-              return (
-                <button
-                  key={user.id}
-                  type="button"
-                  className={`user-chip ${selected ? "selected" : ""}`}
-                  onClick={() => toggleUser(user.id)}
-                  style={{
-                    borderColor: color,
-                    backgroundColor: selected ? `${color}22` : "#ffffff",
-                    color: selected ? "#1f1b2d" : "#3d3855",
-                  }}
+            {filterModalOpen && (
+              <div
+                className="modal-backdrop"
+                onClick={() => setFilterModalOpen(false)}
+              >
+                <div
+                  className="modal-card"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="user-filter-title"
+                  onClick={(event) => event.stopPropagation()}
                 >
-                  {user.username}
-                </button>
-              );
-            })}
-          </div>
+                  <h2 id="user-filter-title">Filter by people</h2>
+                  <div
+                    className="user-filters"
+                    role="group"
+                    aria-label="Filter by users"
+                  >
+                  <button
+                    type="button"
+                    className={`user-chip ${allUsersSelected ? "selected" : ""}`}
+                    onClick={() => setSelectedUserIds(users.map((user) => user.id))}
+                    style={{
+                      borderColor: "#6f5ef5",
+                      backgroundColor: allUsersSelected ? "#6f5ef522" : "#ffffff",
+                      color: "#1f1b2d",
+                    }}
+                  >
+                    Select All
+                  </button>
+
+                  {users.map((user) => {
+                    const selected = selectedUserIds.includes(user.id);
+                    const color = getUserColor(user);
+
+                    return (
+                      <button
+                        key={user.id}
+                        type="button"
+                        className={`user-chip ${selected ? "selected" : ""}`}
+                        onClick={() => toggleUser(user.id)}
+                        style={{
+                          borderColor: color,
+                          backgroundColor: selected ? `${color}22` : "#ffffff",
+                          color: selected ? "#1f1b2d" : "#3d3855",
+                        }}
+                      >
+                        {user.username}
+                      </button>
+                    );
+                  })}
+                  </div>
+                  <button
+                    type="button"
+                    className="modal-done"
+                    autoFocus
+                    onClick={() => setFilterModalOpen(false)}
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
         )}
 
         {loading ? (
@@ -1998,7 +2090,7 @@ function TablePage({ onSignOut, beverage = "beer" }) {
         className={`rating-sheet playful-card ${
           isDraggingSheet ? "dragging" : ""
         } ${sheetHeight <= COLLAPSED_SHEET_HEIGHT + 2 ? "collapsed" : ""}`}
-        style={{ height: `${sheetHeight}px`, bottom: `${bottomInset}px` }}
+        style={{ height: `${sheetHeight}px` }}
       >
         <form className="rating-sheet-form" onSubmit={submitRating}>
           <button

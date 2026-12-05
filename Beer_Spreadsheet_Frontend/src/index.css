@@ -17,6 +17,13 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Stop pull-to-refresh / elastic overscroll from dragging the page (and the
+   fixed rating sheet with it). */
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
 body {
   min-height: 100vh;
   margin: 0;
