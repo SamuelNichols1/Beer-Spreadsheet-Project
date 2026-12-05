@@ -89,7 +89,7 @@ export default function UnseenRatingsPopup({ ratings, onClose }) {
           <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {ratings.map((r) => (
               <li
-                key={r.id}
+                key={r.key || r.id}
                 style={{
                   marginBottom: 16,
                   paddingBottom: 16,
@@ -97,10 +97,11 @@ export default function UnseenRatingsPopup({ ratings, onClose }) {
                 }}
               >
                 <strong>{r.user?.username || "Someone"}</strong> rated{" "}
-                <strong>{r.beer?.name}</strong> a <strong>{r.overall}</strong>
+                <strong>{r.product?.name}</strong> a{" "}
+                <strong>{Math.round(r.overall)}</strong>
                 <br />
                 <span style={{ color: "#888", fontSize: 14 }}>
-                  {r.beer?.brewery} ({r.beer?.type})
+                  {r.product?.brewery || r.product?.winery} ({r.product?.type})
                 </span>
                 <br />
                 <span style={{ color: "#aaa", fontSize: 12 }}>

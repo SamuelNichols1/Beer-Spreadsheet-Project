@@ -1035,6 +1035,7 @@ function TablePage({ onSignOut, beverage = "beer" }) {
         style: String(product.style || ""),
         type: String(product.type || ""),
         country: String(product.country || ""),
+        region: String(product.region || ""),
       }),
     );
 
@@ -1045,6 +1046,7 @@ function TablePage({ onSignOut, beverage = "beer" }) {
       style: String(product.style || ""),
       type: String(product.type || ""),
       country: String(product.country || ""),
+      region: String(product.region || ""),
     }));
 
     const byKey = new Map();
@@ -1171,7 +1173,12 @@ function TablePage({ onSignOut, beverage = "beer" }) {
         : true;
 
       return (
-        producerMatch && nameMatch && styleMatch && typeMatch && countryMatch
+        producerMatch &&
+        nameMatch &&
+        styleMatch &&
+        typeMatch &&
+        countryMatch &&
+        regionMatch
       );
     });
   }, [
@@ -1675,6 +1682,15 @@ function TablePage({ onSignOut, beverage = "beer" }) {
       style: resolvedStyle,
       ...validation.normalized,
     };
+
+    if (config.key === "wine") {
+      payload.country = String(
+        ratingForm.countryQuery || selectedProductForRating?.country || "",
+      ).trim();
+      payload.region = String(
+        ratingForm.regionQuery || selectedProductForRating?.region || "",
+      ).trim();
+    }
 
     setSavingRating(true);
 

@@ -297,6 +297,8 @@ def rate_wine(request):
     name = capitalize_words(request.data.get("name") or "")
     winery = capitalize_words(request.data.get("winery") or "")
     wine_type = request.data.get("type")
+    country = capitalize_words(request.data.get("country") or "")
+    region = capitalize_words(request.data.get("region") or "")
     style = request.data.get("style")
     taste = request.data.get("taste")
     value = request.data.get("value")
@@ -320,12 +322,21 @@ def rate_wine(request):
     wine = Wine.objects.filter(name=name, winery=winery, type=wine_type).first()
     response_message = ""
     if wine:
+        changed_fields = []
         if wine.style != style:
             wine.style = style
-            wine.save(update_fields=["style"])
-            response_message = f"Wine '{name}' by '{winery}' style updated. "
+            changed_fields.append("style")
+        if country and wine.country != country:
+            wine.country = country
+            changed_fields.append("country")
+        if region and wine.region != region:
+            wine.region = region
+            changed_fields.append("region")
+        if changed_fields:
+            wine.save(update_fields=changed_fields)
+            response_message = f"Wine '{name}' by '{winery}' details updated. "
     else:
-        wine = Wine.objects.create(name=name, winery=winery, type=wine_type, style=style)
+        wine = Wine.objects.create(name=name, winery=winery, type=wine_type, style=style, country=country, region=region)
         logger.info("Created new wine: %s by %s", name, winery)
         response_message = f"Wine '{name}' by '{winery}' created. "
 
@@ -563,6 +574,8 @@ def get_wine_list_with_average_ratings(request):
             "id": wine.id,
             "img": wine.img,
             "winery": wine.winery,
+            "country": wine.country,
+            "region": wine.region,
             "name": wine.name,
             "type": wine.type,
             "style": wine.style,

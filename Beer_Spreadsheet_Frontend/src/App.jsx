@@ -268,55 +268,57 @@ function App() {
       }
 
       try {
-        var results = [];
-        for (var i = 0; i < 3; i++) {
-          var categories = ["beer", "wine", "cider"];
-          console.log(categories[i]);
+        // Ids are only unique per table, so tag each rating with its
+        // category and build a composite key.
+        const results = [];
+        for (const category of ["beer", "wine", "cider"]) {
           const res = await fetch(
-            `${apiBaseUrl}/unseen_${categories[i]}_ratings/`,
+            `${apiBaseUrl}/unseen_${category}_ratings/`,
             {
               method: "GET",
               headers: { Authorization: `Token ${token}` },
             },
           );
 
-          if (!res.ok) {
-            isFetching.current = false;
-            return;
+          if (!res.ok) continue;
+
+          const data = await res.json();
+          if (Array.isArray(data.results)) {
+            data.results.forEach((r) => {
+              results.push({
+                ...r,
+                category,
+                key: `${category}-${r.id}`,
+                product: r[category],
+              });
+            });
           }
         }
 
-        const data = await res.json();
-        if (Array.isArray(data.results) && data.results.length > 0) {
-          results += data.results;
-        }
-
-        if (Array.isArray(data.results) && data.results.length > 0) {
-          // Add new ratings to existing list, avoiding duplicates by ID
+        if (results.length > 0) {
+          // Add new ratings to existing list, avoiding duplicates by key
           setUnseenRatings((prev) => {
-            const existingIds = new Set(prev.map((r) => r.id));
-            const newRatings = data.results.filter(
-              (r) => !existingIds.has(r.id),
-            );
+            const existingKeys = new Set(prev.map((r) => r.key));
+            const newRatings = results.filter((r) => !existingKeys.has(r.key));
 
             if (newRatings.length > 0) {
               // Show popup on first load, toast on subsequent polls
               if (isFirstFetch.current) {
                 setShowUnseenPopup(true);
                 // Mark all ratings in popup as shown
-                newRatings.forEach((r) => shownRatingIds.current.add(r.id));
+                newRatings.forEach((r) => shownRatingIds.current.add(r.key));
               } else {
                 // Only create toasts for ratings we haven't shown yet
                 const ratingsToShow = newRatings.filter(
-                  (r) => !shownRatingIds.current.has(r.id),
+                  (r) => !shownRatingIds.current.has(r.key),
                 );
 
                 if (ratingsToShow.length > 0) {
                   const newToasts = ratingsToShow.map((rating) => {
-                    shownRatingIds.current.add(rating.id);
+                    shownRatingIds.current.add(rating.key);
                     return {
                       id: toastIdCounter.current++,
-                      message: `${rating.user?.username || "Someone"} rated ${rating.beer?.name} a ${rating.overall}`,
+                      message: `${rating.user?.username || "Someone"} rated ${rating.product?.name} a ${rating.overall}`,
                     };
                   });
                   setToasts((prev) => [...prev, ...newToasts]);

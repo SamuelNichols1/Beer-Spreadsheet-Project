@@ -64,6 +64,8 @@ class RateWineInputSerializer(serializers.Serializer):
     type = serializers.CharField(max_length=100, required=True)
     style = serializers.CharField(max_length=100, required=True)
     wine_id = serializers.IntegerField(required=False)
+    country = serializers.CharField(max_length=100, required=False, allow_blank=True)
+    region = serializers.CharField(max_length=100, required=False, allow_blank=True)
     taste = serializers.IntegerField(min_value=0, max_value=100, required=True)
     value = serializers.IntegerField(min_value=0, max_value=20, required=True)
     sessionability = serializers.IntegerField(min_value=0, max_value=10, required=True)
@@ -73,7 +75,7 @@ class RateWineInputSerializer(serializers.Serializer):
 class WineSerializer(serializers.ModelSerializer):
     class Meta:
         model = Wine
-        fields = ["id", "img", "winery", "name", "type", "style"]
+        fields = ["id", "img", "winery", "country", "region", "name", "type", "style"]
 
 
 class WineRatingSerializer(serializers.ModelSerializer):
@@ -90,7 +92,7 @@ class WineRatingsSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Wine
-        fields = ["id", "img", "winery", "name", "type", "style", "ratings"]
+        fields = ["id", "img", "winery", "country", "region", "name", "type", "style", "ratings"]
 
 
 class RateCiderInputSerializer(serializers.Serializer):
