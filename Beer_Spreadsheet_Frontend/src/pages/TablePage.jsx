@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, Fragment } from "react";
 import { Link } from "react-router-dom";
 import BeerTypeIcon from "../components/BeerTypeIcon";
 import RatingWizard from "../components/RatingWizard";
+import { getBottomInset, getVisibleHeight } from "../utils/viewport";
 
 const USERS_LIST_KEY = "usersList";
 
@@ -253,7 +254,7 @@ function getExpandedSheetHeight() {
   if (typeof window === "undefined") {
     return 520;
   }
-  return Math.max(220, Math.floor(window.innerHeight - 24));
+  return Math.max(220, Math.floor(getVisibleHeight() - 24));
 }
 
 function normalizeHexColor(value) {
@@ -679,6 +680,9 @@ function TablePage({ onSignOut, beverage = "beer" }) {
   const [sortDirection, setSortDirection] = useState("none");
   const [ratingsVersion, setRatingsVersion] = useState(0);
   const [sheetHeight, setSheetHeight] = useState(COLLAPSED_SHEET_HEIGHT);
+  const [bottomInset, setBottomInset] = useState(() =>
+    typeof window === "undefined" ? 0 : getBottomInset(),
+  );
   const [expandedSheetHeight, setExpandedSheetHeight] = useState(() =>
     getExpandedSheetHeight(),
   );
@@ -1248,6 +1252,7 @@ function TablePage({ onSignOut, beverage = "beer" }) {
     const onResize = () => {
       const nextExpandedHeight = getExpandedSheetHeight();
       setExpandedSheetHeight(nextExpandedHeight);
+      setBottomInset(getBottomInset());
       setSheetHeight((current) =>
         current <= COLLAPSED_SHEET_HEIGHT
           ? COLLAPSED_SHEET_HEIGHT
@@ -1256,7 +1261,14 @@ function TablePage({ onSignOut, beverage = "beer" }) {
     };
 
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    // Fires as the iOS toolbar collapses/expands and when the keyboard opens.
+    window.visualViewport?.addEventListener("resize", onResize);
+    window.visualViewport?.addEventListener("scroll", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("scroll", onResize);
+    };
   }, []);
 
   useEffect(() => {
@@ -1648,7 +1660,7 @@ function TablePage({ onSignOut, beverage = "beer" }) {
   return (
     <main
       className="page table-page"
-      style={{ paddingBottom: `${sheetHeight + 18}px` }}
+      style={{ paddingBottom: `${sheetHeight + bottomInset + 18}px` }}
     >
       <div className="table-top-actions" aria-label="Page actions">
         <Link
@@ -2090,7 +2102,7 @@ function TablePage({ onSignOut, beverage = "beer" }) {
         className={`rating-sheet playful-card ${
           isDraggingSheet ? "dragging" : ""
         } ${sheetHeight <= COLLAPSED_SHEET_HEIGHT + 2 ? "collapsed" : ""}`}
-        style={{ height: `${sheetHeight}px` }}
+        style={{ height: `${sheetHeight}px`, bottom: `${bottomInset}px` }}
       >
         <form className="rating-sheet-form" onSubmit={submitRating}>
           <button
