@@ -31,6 +31,8 @@ export default function RatingWizard({
   const [touched, setTouched] = useState(() => new Set());
   const [prevResetKey, setPrevResetKey] = useState(resetKey);
   const [advancing, setAdvancing] = useState(false);
+  // Where the dial was when it was first touched on this visit to a scale.
+  const [baseline, setBaseline] = useState(null);
   const advanceTimer = useRef(null);
   const swipeStart = useRef(null);
 
@@ -41,6 +43,7 @@ export default function RatingWizard({
     setStep(0);
     setTouched(new Set());
     setAdvancing(false);
+    setBaseline(null);
   }
 
   // A scale counts as rated once the user has touched its dial, or when it
@@ -61,6 +64,7 @@ export default function RatingWizard({
     setAdvancing(true);
     advanceTimer.current = setTimeout(() => {
       setAdvancing(false);
+      setBaseline(null);
       setDirection("forward");
       setStep(fromStep + 1);
     }, AUTO_ADVANCE_MS);
@@ -68,9 +72,17 @@ export default function RatingWizard({
 
   function goTo(next) {
     cancelAdvance();
+    setBaseline(null);
     const target = Math.max(0, Math.min(reviewStep, next));
     setDirection(target >= step ? "forward" : "back");
     setStep(target);
+  }
+
+  function handleGrab(scale) {
+    cancelAdvance();
+    if (!baseline && isRated(scale)) {
+      setBaseline({ value: Number(values[scale.key]) || 0 });
+    }
   }
 
   function handleChange(scale, v) {
@@ -171,9 +183,6 @@ export default function RatingWizard({
               <h3 className="wizard-scale-name">
                 <span aria-hidden="true">{scale.emoji}</span> {scale.label}
               </h3>
-              <p className="wizard-scale-range">
-                Score out of <strong>{scale.max}</strong>
-              </p>
               {scale.hint && <p className="wizard-scale-hint">{scale.hint}</p>}
             </div>
             <DialGauge
@@ -184,7 +193,8 @@ export default function RatingWizard({
               points={scale.points}
               ariaLabel={`${scale.label}, ${scale.min} to ${scale.max}`}
               onChange={(v) => handleChange(scale, v)}
-              onGrab={cancelAdvance}
+              previous={baseline ? baseline.value : null}
+              onGrab={() => handleGrab(scale)}
               onRelease={() => scheduleAdvance(step)}
             />
             <div
@@ -230,7 +240,6 @@ export default function RatingWizard({
                     </span>
                     <span className="wizard-review-score">
                       <strong>{Number(values[s.key]) || 0}</strong>
-                      <small>/{s.max}</small>
                     </span>
                     <span className="wizard-review-word">
                       {getWordForValue(s.points, Number(values[s.key]) || 0)}
@@ -247,7 +256,6 @@ export default function RatingWizard({
             </ul>
             <p className="wizard-overall">
               Overall <strong>{overall.toFixed(1)}</strong>
-              <small> / 100</small>
             </p>
             {error && <p className="error">{error}</p>}
           </>

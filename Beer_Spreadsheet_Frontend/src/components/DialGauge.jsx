@@ -34,6 +34,7 @@ export default function DialGauge({
   accent,
   points,
   onChange,
+  previous = null,
   onGrab,
   onRelease,
   ariaLabel,
@@ -47,6 +48,14 @@ export default function DialGauge({
   const fraction = (current - min) / (max - min);
   const angle = -HALF + fraction * SWEEP;
   const word = getWordForValue(points, current);
+
+  // Optional "where it was before" marker.
+  const hasPrevious = previous !== null && previous !== current;
+  const previousClamped = hasPrevious ? clamp(previous, min, max) : null;
+  const previousAngle = hasPrevious
+    ? -HALF + ((previousClamped - min) / (max - min)) * SWEEP
+    : 0;
+  const delta = hasPrevious ? current - previousClamped : 0;
 
   const span = max - min;
   const minorStep = span <= 20 ? 1 : span <= 50 ? 5 : 10;
@@ -65,8 +74,10 @@ export default function DialGauge({
 
   function valueFromPointer(event) {
     const rect = svgRef.current.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) * VB_W) / rect.width;
-    const y = ((event.clientY - rect.top) * VB_H) / rect.height;
+    // The svg uses preserveAspectRatio "meet", so account for letterboxing.
+    const scale = Math.min(rect.width / VB_W, rect.height / VB_H);
+    const x = (event.clientX - rect.left - (rect.width - VB_W * scale) / 2) / scale;
+    const y = (event.clientY - rect.top - (rect.height - VB_H * scale) / 2) / scale;
     const deg = (Math.atan2(x - CX, -(y - CY)) * 180) / Math.PI;
     const clamped = clamp(deg, -HALF, HALF);
     return min + ((clamped + HALF) / SWEEP) * span;
@@ -116,6 +127,19 @@ export default function DialGauge({
 
   return (
     <div className="dial" style={{ "--dial-accent": accent }}>
+      {/* The readout sits above the dial: on a phone the thumb comes up from
+          below, so anything under or inside the arc gets covered. */}
+      <div className="dial-readout" aria-live="polite">
+        <span className="dial-readout-value">
+          {numeric === null ? "–" : current}
+        </span>
+        <span className="dial-readout-word">{word}</span>
+        <span className="dial-readout-was">
+          {hasPrevious
+            ? `was ${previousClamped} · ${delta > 0 ? "+" : "−"}${Math.abs(delta)}`
+            : " "}
+        </span>
+      </div>
       <svg
         ref={svgRef}
         className={`dial-svg ${dragging ? "dragging" : ""}`}
@@ -165,6 +189,18 @@ export default function DialGauge({
           );
         })}
 
+        {hasPrevious && (
+          <g
+            className="dial-ghost"
+            style={{
+              transformOrigin: `${CX}px ${CY}px`,
+              transform: `rotate(${previousAngle}deg)`,
+            }}
+          >
+            <circle cx={CX} cy={CY - R} r="9" />
+          </g>
+        )}
+
         <g
           className="dial-needle"
           style={{ transformOrigin: `${CX}px ${CY}px`, transform: `rotate(${angle}deg)` }}
@@ -180,14 +216,8 @@ export default function DialGauge({
         <text className="dial-end" x={maxX} y={maxY + 14} textAnchor="middle">
           {max}
         </text>
-        <text className="dial-value" x={CX} y={CY + 46} textAnchor="middle">
-          {numeric === null ? "–" : current}
-        </text>
       </svg>
 
-      <p className="dial-word" aria-live="polite">
-        {word || " "}
-      </p>
 
       <div className="dial-nudge">
         <button

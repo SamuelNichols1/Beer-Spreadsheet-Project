@@ -660,19 +660,37 @@ button:disabled {
 
 /* ---- Dial gauge ---- */
 .dial {
+  flex: 1 1 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   width: 100%;
 }
 
 .dial-svg {
-  width: min(100%, 340px);
-  height: auto;
+  flex: 0 1 auto;
+  min-height: 120px;
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 220 / 176;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   cursor: grab;
+  margin: auto 0;
+}
+
+.dial-svg:focus,
+.dial-svg:focus-visible {
+  /* Ring the knob instead of boxing the whole dial. */
+  outline: none;
+}
+
+.dial-svg:focus-visible .dial-knob {
+  stroke: #1f1b2d;
+  stroke-width: 5;
 }
 
 .dial-svg.dragging {
@@ -736,33 +754,60 @@ button:disabled {
   fill: #6b6580;
 }
 
-.dial-value {
-  font-size: 38px;
-  font-weight: 800;
-  fill: #1f1b2d;
+.dial-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin: 2px 0 0;
+  text-align: center;
 }
 
-.dial-word {
-  margin: 2px 0 0;
-  min-height: 1.4em;
-  font-size: 1.15rem;
+.dial-readout-value {
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #1f1b2d;
+}
+
+.dial-readout-word {
+  font-size: 1.1rem;
   font-weight: 700;
   color: var(--dial-accent, var(--accent));
-  text-align: center;
+}
+
+.dial-readout-was {
+  min-height: 1.1em;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #6b6580;
+}
+
+.dial-ghost circle {
+  fill: #ffffff;
+  stroke: #6b6580;
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+  opacity: 0.9;
+}
+
+.dial-ghost {
+  pointer-events: none;
 }
 
 .dial-nudge {
   display: flex;
   gap: 16px;
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 .dial-nudge-btn {
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   padding: 0;
-  font-size: 26px;
+  font-size: 24px;
   line-height: 1;
   background: #ffffff;
   color: var(--dial-accent, var(--accent));
@@ -774,8 +819,9 @@ button:disabled {
   touch-action: pan-y;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-height: 100%;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .wizard-steps {
@@ -793,22 +839,22 @@ button:disabled {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
-  padding: 6px 2px;
+  padding: 3px 2px;
   background: #ffffff;
   color: #6b6580;
   border: 2px solid var(--border);
-  border-radius: 12px;
+  border-radius: 10px;
   font-weight: 600;
+  line-height: 1.15;
 }
 
 .wizard-chip-emoji {
-  font-size: 18px;
+  font-size: 15px;
   line-height: 1.2;
 }
 
 .wizard-chip-label {
-  font-size: 11px;
+  font-size: 10px;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -816,7 +862,7 @@ button:disabled {
 }
 
 .wizard-chip-score {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   color: var(--dial-accent, var(--accent));
 }
@@ -849,11 +895,12 @@ button:disabled {
 }
 
 .wizard-step {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   animation: wizard-in-right 220ms ease-out both;
 }
 
@@ -927,15 +974,9 @@ button:disabled {
 
 .wizard-scale-name {
   margin: 0;
-  font-size: 2rem;
-  line-height: 1.15;
+  font-size: 1.6rem;
+  line-height: 1.1;
   color: var(--dial-accent, var(--accent));
-}
-
-.wizard-scale-range {
-  margin: 0;
-  font-size: 0.95rem;
-  color: #4f4a66;
 }
 
 .wizard-scale-hint {
@@ -953,7 +994,7 @@ button:disabled {
 }
 
 .wizard-nav button {
-  padding: 14px 10px;
+  padding: 12px 10px;
   font-size: 16px;
 }
 
@@ -971,12 +1012,13 @@ button:disabled {
 .wizard-details {
   width: 100%;
   margin: 0;
-  padding: 10px 12px;
+  padding: 6px 10px;
   border-radius: 10px;
   background: var(--surface-soft);
   display: grid;
-  gap: 4px;
-  font-size: 14px;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 14px;
+  font-size: 12px;
 }
 
 .wizard-details div {
@@ -1016,42 +1058,56 @@ button:disabled {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 8px;
+  gap: 4px;
 }
 
 .wizard-review-row {
+  position: relative;
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2px 10px;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "label word score";
+  gap: 0 8px;
   align-items: baseline;
   text-align: left;
   background: #ffffff;
   color: #1f1b2d;
   border: 1px solid var(--border);
-  padding: 10px 12px;
+  padding: 6px 10px 12px;
+}
+
+.wizard-review-label {
+  grid-area: label;
+  font-weight: 600;
+}
+
+.wizard-review-score {
+  grid-area: score;
 }
 
 .wizard-review-score strong {
   font-size: 1.2rem;
 }
 
-.wizard-review-score small,
 .wizard-overall small {
   color: #6b6580;
   font-weight: 500;
 }
 
 .wizard-review-word {
-  grid-column: 1;
+  grid-area: word;
   font-size: 12px;
   font-weight: 500;
   color: #6b6580;
+  text-align: right;
 }
 
 .wizard-review-bar {
-  grid-column: 1 / -1;
-  height: 6px;
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 5px;
+  height: 4px;
   border-radius: 999px;
   background: linear-gradient(
     to right,
@@ -1062,11 +1118,31 @@ button:disabled {
 
 .wizard-overall {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1rem;
+  text-align: center;
 }
 
 .wizard-overall strong {
-  font-size: 1.6rem;
+  font-size: 1.4rem;
+}
+
+/* Rate pane must fit without scrolling: drop the extras on shorter screens. */
+@media (max-height: 760px) {
+  .wizard-scale-hint,
+  .wizard-product,
+  .wizard-title {
+    display: none;
+  }
+}
+
+@media (max-height: 640px) {
+  .wizard-count {
+    display: none;
+  }
+
+  .wizard-scale-name {
+    font-size: 1.3rem;
+  }
 }
 
 /* ---- Score picker (moved from TablePage.jsx) ---- */
